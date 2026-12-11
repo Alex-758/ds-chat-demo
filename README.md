@@ -1,8 +1,10 @@
 # ds-chat-demo
 
+**Live app on Cloudflare Pages: [ds-chat-demo-aqj.pages.dev](https://ds-chat-demo-aqj.pages.dev/)**
+
 A personal modification of the DeepSeek chat-demo interface for users who want one lightweight browser client for official APIs and OpenAI-compatible gateways. It is a static web app: chat requests go directly from the browser to the model service configured by the user.
 
-[Live demo](https://ds-chat-demo-aqj.pages.dev/) · [GitHub repository](https://github.com/Alex-758/ds-chat-demo) · [简体中文](README.zh-CN.md)
+[GitHub repository](https://github.com/Alex-758/ds-chat-demo) · [简体中文](README.zh-CN.md)
 
 > The live demo contains no preconfigured API key. Enter keys only on devices and origins you trust.
 

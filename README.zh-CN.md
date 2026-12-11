@@ -1,8 +1,10 @@
 # ds-chat-demo
 
+**在线访问（Cloudflare Pages）：[ds-chat-demo-aqj.pages.dev](https://ds-chat-demo-aqj.pages.dev/)**
+
 一个保留 DeepSeek chat-demo 基础交互体验的个人二次开发版，面向需要同时使用官方接口和 OpenAI 兼容中转站的用户。项目是纯前端静态网站，聊天请求从浏览器直接发送到你配置的模型服务。
 
-[在线演示](https://ds-chat-demo-aqj.pages.dev/) · [GitHub 仓库](https://github.com/Alex-758/ds-chat-demo) · [English](README.md)
+[GitHub 仓库](https://github.com/Alex-758/ds-chat-demo) · [English](README.md)
 
 > 在线演示不会预置任何 API Key。请只在自己信任的设备和域名中填写密钥。
 
