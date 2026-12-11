@@ -1,98 +1,123 @@
 # ds-chat-demo
 
-[English](README.md) | 简体中文
+一个保留 DeepSeek chat-demo 基础交互体验的个人二次开发版，面向需要同时使用官方接口和 OpenAI 兼容中转站的用户。项目是纯前端静态网站，聊天请求从浏览器直接发送到你配置的模型服务。
 
-## 项目性质与来源
+[在线演示](https://ds-chat-demo-aqj.pages.dev/) · [GitHub 仓库](https://github.com/Alex-758/ds-chat-demo) · [English](README.md)
 
-这是一个由个人维护的二次开发项目，基于 [DeepSeek 开源的 chat-demo](https://github.com/deepseek-ai/chat-demo) 继续修改，在保留部分上游代码和基础界面结构的基础上，增加多服务商连接、模型参数、用量统计和价格估算等功能。
+> 在线演示不会预置任何 API Key。请只在自己信任的设备和域名中填写密钥。
 
-**本项目不是 DeepSeek 官方产品、官方客户端或官方发行版，也不由 DeepSeek 创建、维护、赞助、背书或支持。** 项目名称 ds-chat-demo 仅用于识别本个人项目及说明其来源；与 DeepSeek、Chat Demo、其他服务商有关的名称、商标和标识归各自权利人所有。文中提及服务商仅用于说明接口兼容性，不表示合作、授权或推荐。
+## 项目说明
 
-上游仓库采用 MIT License。本项目保留上游许可文本，并在 [第三方来源说明](THIRD_PARTY_NOTICES.md) 中记录模型目录等额外来源。复制或分发时，请一并保留 [LICENSE](LICENSE)、第三方来源说明及所包含依赖各自要求的声明。
+本项目基于 [DeepSeek 开源 chat-demo](https://github.com/deepseek-ai/chat-demo) 进行个人二次开发，保留部分上游代码和界面结构，并加入多服务商连接、模型参数、用量记录和价格估算等功能。
 
-## 功能一览
+**本项目不是 DeepSeek 的官方产品、客户端、发行版或服务，也没有得到 DeepSeek 的创建、维护、赞助、授权、背书或支持。** ds-chat-demo 仅用于标识这个个人项目及其来源。DeepSeek、Chat Demo、各模型和服务商名称、商标及标识归各自权利人所有；文中提及服务商只用于说明接口兼容性。
 
-- 静态网页聊天：浏览器直接连接用户配置的模型服务，无需本项目后端。
-- 多服务商与接口：支持 OpenAI 兼容中转站及多家官方协议，连接、模型和参数分别保存。
-- 完整聊天工作流：会话管理、编辑提问、回答分支、停止/续写/重试、附件、语音，以及 Markdown、公式和图表渲染。
-- 本地用量台账：按请求查看 Token、缓存和人民币估算费用；价格目录、汇率及连接价格均可管理。
-- 本地备份：聊天记录和用量账本分别导入、导出；密钥不会写入聊天归档。
-- 桌面与移动端：中英文、浅色/深色主题，保留上游界面的基础交互布局。
+上游项目使用 MIT License。本项目保留 [LICENSE](LICENSE)，并在 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 中说明模型目录等额外来源。复制、修改或分发源码和构建产物时，请一并保留这些文件以及依赖要求的声明。
 
-## 启动与静态部署
+## 功能
 
-使用 Node.js 24+ 和 pnpm：
+- **多连接**：通过下拉预设快速添加 DeepSeek、OpenAI、Claude、Gemini、通义千问、Kimi、智谱、MiniMax、火山引擎、硅基流动、OpenRouter、Grok、Mistral、Groq、Cerebras 等服务，也可以手动添加自定义接口。
+- **多协议**：支持 OpenAI Chat Completions、OpenAI Responses、Claude Messages、Gemini 原生流式接口和 DeepSeek 扩展协议。
+- **聊天体验**：会话管理、编辑提问、回答分支、停止、续写、重试、重新生成、附件、Markdown、代码高亮、数学公式和 Mermaid 图表。
+- **模型参数**：支持思考强度、思考预算、温度、Top P、最大输出 Token、上下文轮数和系统提示词；参数是否生效取决于接口及模型。
+- **用量统计**：按请求记录模型、连接、输入/输出 Token、缓存读写、思考 Token、耗时、状态和人民币估算费用。
+- **价格目录**：内置轻量模型价格表，支持人民币/USD 切换、连接级价格覆盖、模型别名绑定和价格目录导入/导出。
+- **汇率换算**：通过 Frankfurter 获取公开 USD/CNY 汇率，缓存结果并记录请求时的汇率快照。
+- **备份与恢复**：聊天记录、附件元数据、价格目录和用量账本可以分别导入/导出。
+- **桌面与手机**：支持中英文、浅色/深色主题和移动端布局，使用 HTTPS 静态地址即可在手机浏览器打开。
 
-```sh
-pnpm install --frozen-lockfile
-pnpm dev
-```
+## 快速开始
 
-打开 http://localhost:8090，在 **设置 → 连接与模型** 填写 API 地址、Key、接口类型和模型。支持从接口获取模型列表，也可以手动填写；保存后可在聊天输入框上方切换。
+环境要求：Node.js 24+、pnpm。
 
-```sh
-pnpm build
-pnpm preview
-```
+    pnpm install --frozen-lockfile
+    pnpm dev
 
-构建产物全部在 `dist/`，本地静态预览地址为 http://127.0.0.1:4173。将 `dist/` 的内容上传到静态托管服务即可，线上无需运行 Node.js、数据库或应用后端。
+打开 http://localhost:8090，进入 **设置 → 连接与模型**：
 
-浏览器直接访问你配置的 API，因此该接口需要允许跨域请求（CORS）；静态托管本身无法改变对方接口的跨域策略。直接打开 `dist/index.html` 还取决于浏览器对 `file://` 存储的支持，以及接口是否接受该来源，建议通过 HTTP(S) 访问。
+1. 选择服务商预设，或选择自定义连接。
+2. 填写接口地址、API Key、接口类型和模型 ID。
+3. 保存连接，在聊天输入框上方选择模型。
+4. 根据模型能力调整思考强度、温度等参数。
 
-## 连接与参数
+模型列表可以从服务商获取，也可以手动填写。中转站可能只实现部分协议，请以服务商文档为准；如果接口不接受 stream_options，可以关闭“请求返回用量”。
 
-服务商预设使用下拉选择，内置 18 个服务商/区域预设及自定义 OpenAI 兼容接口，包括 DeepSeek、OpenAI、Anthropic / Claude、Google / Gemini、千问、Kimi / Moonshot、智谱 / GLM、MiniMax、火山引擎、硅基流动、OpenRouter、xAI / Grok、Mistral、Groq 和 Cerebras。千问、Kimi 和 MiniMax 区分国内/国际地址与价格。切换预设后可继续修改 URL、模型与协议；更换地址会清除草稿中的密钥与自定义价格。
+## 构建与静态部署
 
-| 接口类型                | 适用范围                                         |
-| ----------------------- | ------------------------------------------------ |
-| OpenAI Chat Completions | 各类 OpenAI 兼容中转站，以及支持该协议的官方接口 |
-| OpenAI Responses        | OpenAI 官方 Responses，以及实现了该协议的中转站  |
-| Claude Messages         | Anthropic 官方原生 Messages                      |
-| Gemini                  | Google 原生流式 generateContent                  |
-| DeepSeek Messages       | 原项目使用的 DeepSeek 扩展协议                   |
+生产构建只生成静态文件，不需要 Node.js 常驻进程、数据库或项目自带后端：
 
-每个连接独立保存地址、密钥、模型列表、默认参数和价格覆盖。地址支持主机地址、带版本号的 Base URL，以及复制的 Chat/Responses/Messages 完整端点。中转站可能只实现部分协议：请选择匹配的接口类型，填写服务商实际提供的模型 ID；如果 Chat 接口不接受 `stream_options`，可关闭“请求返回用量”。
+    pnpm build
+    pnpm preview
 
-参数面板支持思考强度、适用模型的思考预算、温度、Top P、最大输出 Token、最近上下文轮数和系统提示词。留空采用服务商默认值；已知模型按照目录能力显示选项，必须思考的模型保持思考开启。中转站模型别名可以绑定目录中的实际模型；未知模型支持手动填写和配置。
+构建产物位于 dist/，本地预览地址为 http://127.0.0.1:4173。把 dist/ 内的文件上传到任意静态托管服务即可。建议使用 HTTP(S) 地址，不要直接双击 index.html，否则浏览器存储和 file:// 跨域行为可能导致功能异常。
 
-保留编辑提问、回答版本切换、停止/续写、重新生成、Markdown、代码高亮、公式、Mermaid、中英文和主题切换。智能搜索、链接阅读和语音依赖 DeepSeek 扩展，只在该连接类型启用。其他接口直接发送图片和文本附件；Claude/Gemini/Responses 原生协议也可发送 PDF，实际支持情况取决于所选模型。Word、PPT 等解析继续使用 DeepSeek 服务。
+### Cloudflare Pages
 
-## Token 与费用统计
+    pnpm build
+    npx wrangler pages deploy dist --project-name ds-chat-demo
 
-- 发送、续写、重新生成分别记录一次请求。删除会话不会删除用量账本；可按今日/本月/累计、连接和模型筛选，支持 JSON 导出和单独清空。
-- 回答下方显示输入/输出 Token、估算费用；展开可查看每次请求的缓存读取/写入、接口报告的思考 Token、耗时和参数。
-- 输入总量包含缓存输入；计费时普通输入、缓存读取和缓存写入分别计算。已包含在输出中的思考 Token 不重复累计。接口未返回或没有完整返回用量时显示未知。
-- 价格目录包含 **17 家服务商的 332 个文本模型**，目录日期 **2026-11-29**。DeepSeek、部分智谱、MiniMax 国内和千问国内模型使用已核对的官网人民币价格；其余使用 models.dev 参考数据，并附各家官网价格链接。每条价格保留原始币种、来源与日期。中转站可自定义实际单价并绑定模型别名。
-- 价格表和价格编辑器默认人民币，可切换 USD，切换会实际换算数值；用量费用统一显示人民币。每次请求保留原币价格与当时汇率快照，之后改价或汇率更新不会改变新账目的历史估算；旧记录没有汇率快照时使用当前参考汇率，并在明细注明。支持上下文阶梯、缓存读写及长缓存写入；工具、图片、缓存存储及账户优惠可能单独计费。
-- 价格目录可在设置中导入/导出 JSON，维护者也可以执行 `pnpm models:update YYYY-MM-DD` 更新内置快照。只有维护时更新需要访问 models.dev，应用运行时从本地加载目录。
+也可以在 Cloudflare Pages 控制台选择 Direct Upload 上传 dist/。当前公开演示地址为 [ds-chat-demo-aqj.pages.dev](https://ds-chat-demo-aqj.pages.dev/)。
 
-- 用量页通过图标展示请求次数、Token 总量、人民币估算费用和加权缓存命中率。逐条记录显示模型、连接、时间、状态、输入/输出、缓存命中和费用，点击可展开未缓存输入、缓存读写、思考 Token、耗时、价格来源、汇率及生成参数。每页 20 条，可翻页查看完整账本。
-- 汇率通过 [Frankfurter](https://frankfurter.dev/) 的 ECB 数据自动获取 USD/CNY，缓存 6 小时，并在页面恢复可见、网络恢复和发送请求时检查；也可手动刷新。显示汇率发布日期，周末及节假日沿用最近公布数据。获取失败时使用上次成功数据；首次离线时使用内置已核对参考汇率，页面会标出回退或过期状态。汇率请求不带密钥、聊天或用量数据。
-- 官网价格的人工覆盖保存在 `scripts/official-prices.mjs`；仅刷新 models.dev 不会修改这些价格的核对日期。DeepSeek 分时价格按北京时间与请求时间计算，内置 2026 年假期表；跨年份需维护假期数据，缺失年份按工作日估算。
-- 通用设置保留主题和语言，已移除位置与朗读音色选择。新请求及旧对话续聊不会发送保存过的位置字段；DeepSeek 朗读使用默认音色。
+### 其他静态托管
 
-## 本地数据与备份
+Vercel、Netlify、GitHub Pages 或自己的 Nginx 都可以托管 dist/。无论使用哪家平台，模型接口都必须允许来自网站域名的浏览器请求（CORS）；静态托管平台无法替你修改第三方接口的 CORS 策略。
 
-密钥、连接和偏好设置保存在浏览器 localStorage；对话、附件原件与独立用量账本保存在 IndexedDB。数据按浏览器配置和站点来源隔离。本项目没有自带的聊天后端：提示词、对话上下文和所选附件会直接发送到当前配置的 API 服务；语音、文件解析等功能也会向对应服务发送其处理所需的内容。运行时的汇率请求只获取公开汇率数据，不包含 API Key、聊天或用量记录。
+## 连接、协议与附件
 
-API Key 保存在当前浏览器站点数据中，不会由本项目加密同步到云端。请只在自己信任的设备和站点上填写密钥；清除站点数据会同时删除本机保存的会话、连接和用量数据。聊天归档、价格目录和用量导出均不包含 API Key。
+每个连接独立保存接口地址、Key、模型列表、默认参数和价格覆盖。地址可以填写主机地址、带版本号的 Base URL，或服务商文档提供的完整端点。修改地址后，草稿中的 Key 和自定义价格会被清除，避免误把旧配置用于新服务。
 
-聊天 ZIP 导入/导出保留消息分支，并通过可选的 `ds_chat` 字段保留连接快照、模型、参数、已报告的用量和请求 ID。仍兼容原项目的旧归档。历史导入校验成功后替换对话及本地附件，连接设置和用量账本单独保存；需要备份账本时，请另外导出用量记录。按照原归档格式，非图片附件只导出元数据，不打包原件。详细格式见 [历史导入导出说明](src/services/chat/history/README.md)。
+| 协议 | 适用场景 |
+| --- | --- |
+| OpenAI Chat Completions | OpenAI 兼容中转站和兼容该协议的官方接口 |
+| OpenAI Responses | OpenAI Responses 及实现该协议的服务 |
+| Claude Messages | Anthropic 原生 Messages 接口 |
+| Gemini | Google 原生 generateContent 流式接口 |
+| DeepSeek Messages | 上游 demo 使用的 DeepSeek 扩展协议 |
+
+图片和文本附件会按所选协议直接发送给当前服务。Claude、Gemini 和 Responses 的 PDF 能力取决于模型；智能搜索、链接阅读、语音和 Office 文件解析属于 DeepSeek 扩展能力，只会在对应连接支持时启用。
+
+## 用量与价格
+
+用量页支持按今日、本月、累计、连接和模型筛选，并可导出 JSON。每条记录可以展开查看输入、输出和思考 Token，缓存读取和写入，请求耗时、状态和生成参数，模型价格来源、原始币种、汇率，以及按请求时价格和汇率计算的人民币估算费用。
+
+当前内置目录包含 **17 家服务商的 332 个文本模型**，快照日期为 **2026-11-29**。DeepSeek 及部分模型使用人工核对的官方价格，其余条目使用 models.dev 参考数据并保留来源链接。价格只是本地估算，不代表服务商最终账单；工具、图片、缓存存储、套餐折扣和账户级优惠可能另行计费。
+
+价格目录可在设置中导入/导出；维护目录时执行：
+
+    pnpm models:update YYYY-MM-DD
+
+汇率请求只获取公开 USD/CNY 数据，不会携带 API Key、聊天内容或用量记录。
+
+## 数据与隐私
+
+- 连接、Key、偏好设置保存在当前浏览器的 localStorage。
+- 聊天记录、附件原件和用量账本保存在当前站点的 IndexedDB。
+- 项目没有自带聊天后端；提示词、上下文和附件会直接发送到你选定的 API 服务。
+- API Key 不会写入聊天 ZIP、价格目录导出或用量导出，也不会同步到本项目的云端。
+- 当前项目不会替用户管理、代理或托管任何模型 Key。清除浏览器站点数据会同时清除本机保存的连接、会话和用量数据。
+
+请在自己信任的设备和站点中使用 API Key。公开部署只提供前端页面，不会让其他用户看到你浏览器中的本地数据。
 
 ## 开发与验证
 
-| 命令                            | 作用                                                         |
-| ------------------------------- | ------------------------------------------------------------ |
-| `pnpm dev`                      | 启动开发服务，端口 8090                                      |
-| `pnpm build`                    | 构建静态网站                                                 |
-| `pnpm preview`                  | 在 4173 端口预览构建产物                                     |
-| `pnpm type`                     | TypeScript 检查                                              |
-| `pnpm lint`                     | 源码检查                                                     |
-| `pnpm test`                     | 使用模拟数据验证协议、计费、持久化和历史格式，不调用付费接口 |
-| `pnpm models:update YYYY-MM-DD` | 更新模型目录                                                 |
+| 命令 | 作用 |
+| --- | --- |
+| pnpm dev | 启动开发服务器，端口 8090 |
+| pnpm build | 构建生产静态文件 |
+| pnpm preview | 预览 dist/，端口 4173 |
+| pnpm type | TypeScript 类型检查 |
+| pnpm lint | 源码检查 |
+| pnpm test | 使用本地模拟数据运行测试，不调用付费接口 |
+| pnpm models:update YYYY-MM-DD | 更新模型目录快照 |
 
-不提供真实密钥也能做浏览器测试：执行 `node tests/mock-server.mjs`，添加地址 `http://127.0.0.1:8091/v1`、类型 OpenAI Chat Completions、Key `test-only-placeholder`、模型 `mock-chat`。此本地模拟服务不会访问真实模型。自动化测试使用 Node 的实验性 TypeScript 转换和模拟 IndexedDB。
+不提供真实 Key 也可以测试聊天流程：
 
-## 许可
+    node tests/mock-server.mjs
 
-本仓库按 [MIT 许可](LICENSE) 发布；上游项目亦使用 MIT License。分发构建产物或源码时，请保留许可文本和 [第三方来源说明](THIRD_PARTY_NOTICES.md)，并遵守每项依赖和数据来源各自的许可。README 中的来源与非官方声明用于明确项目身份，不构成对任何第三方商标或品牌标识的授权。
+然后添加 http://127.0.0.1:8091/v1，选择 OpenAI Chat Completions，使用 Key test-only-placeholder 和模型 mock-chat。该模拟服务不会访问真实模型。
+
+## 许可与来源
+
+本仓库按 [MIT License](LICENSE) 发布。分发源码或构建产物时，请保留 [LICENSE](LICENSE)、[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 以及依赖和数据来源要求的声明。历史导入导出格式说明见 [src/services/chat/history/README.md](src/services/chat/history/README.md)。
+
+模型价格会变化，使用前请以对应服务商官网和账户账单为准。

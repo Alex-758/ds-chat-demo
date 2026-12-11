@@ -1,96 +1,123 @@
 # ds-chat-demo
 
-English | [简体中文](README.zh-CN.md)
+A personal modification of the DeepSeek chat-demo interface for users who want one lightweight browser client for official APIs and OpenAI-compatible gateways. It is a static web app: chat requests go directly from the browser to the model service configured by the user.
+
+[Live demo](https://ds-chat-demo-aqj.pages.dev/) · [GitHub repository](https://github.com/Alex-758/ds-chat-demo) · [简体中文](README.zh-CN.md)
+
+> The live demo contains no preconfigured API key. Enter keys only on devices and origins you trust.
 
 ## Project status and origin
 
-This is a personal modification based on the open-source [DeepSeek chat-demo](https://github.com/deepseek-ai/chat-demo). It retains some upstream code and interface structure while adding multi-provider connections, model parameters, usage tracking and price estimates.
+This project is a personal modification based on the open-source [DeepSeek chat-demo](https://github.com/deepseek-ai/chat-demo). It keeps part of the upstream code and interaction structure while adding multi-provider connections, model controls, local usage records and price estimates.
 
-**This is not an official DeepSeek product, client or release. It is not created, maintained, sponsored, endorsed or supported by DeepSeek.** The name ds-chat-demo identifies this personal project and its origin only. DeepSeek, Chat Demo and other provider names, trademarks and marks belong to their respective owners. Provider names are mentioned only to describe API compatibility; they do not imply partnership, authorization or recommendation.
+**This is not an official DeepSeek product, client, release or service. It is not created, maintained, sponsored, authorized, endorsed or supported by DeepSeek.** ds-chat-demo identifies this personal project and its origin only. DeepSeek, Chat Demo, model names, provider names, trademarks and logos belong to their respective owners; provider names are mentioned only to describe API compatibility.
 
-The upstream repository is distributed under the MIT License. This project retains the upstream license text and records additional sources such as the model catalog in [third-party notices](THIRD_PARTY_NOTICES.md). When copying or distributing the source or build, retain [LICENSE](LICENSE), the third-party notices and any notices required by included dependencies.
+The upstream project uses the MIT License. This repository keeps [LICENSE](LICENSE) and documents additional sources, including the model catalog, in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Keep these files and any notices required by dependencies when copying, modifying or distributing the source or build.
 
-## Features at a glance
+## Features
 
-- Static web chat: the browser connects directly to the model service you configure; this project does not require its own backend.
-- Multiple providers and protocols: OpenAI-compatible gateways and several native APIs, with separate saved connections, models and parameters.
-- Chat workflow: session management, prompt editing, answer branches, stop/continue/retry, attachments, voice features, Markdown, math and diagrams.
-- Local usage ledger: per-request tokens, cache details and CNY cost estimates; manage the price catalog, exchange rate and connection-specific prices.
-- Local backups: export/import chat history and usage records separately; API keys are excluded from chat archives.
-- Desktop and mobile: English/Chinese, light/dark themes and the upstream interface's base interaction layout.
+- **Multiple connections**: presets for DeepSeek, OpenAI, Claude, Gemini, Qwen, Kimi, Zhipu, MiniMax, Volcengine, SiliconFlow, OpenRouter, Grok, Mistral, Groq and Cerebras, plus custom connections.
+- **Multiple protocols**: OpenAI Chat Completions, OpenAI Responses, Claude Messages, Gemini native streaming and the extended DeepSeek protocol.
+- **Chat workflow**: sessions, prompt editing, answer branches, stop, continue, retry, regeneration, attachments, Markdown, code highlighting, math and Mermaid diagrams.
+- **Model controls**: reasoning effort, thinking budget, temperature, Top P, maximum output tokens, context rounds and system prompt. Actual support depends on the selected model and API.
+- **Usage ledger**: per-request model, connection, input/output tokens, cache reads/writes, reasoning tokens, duration, status and estimated CNY cost.
+- **Price catalog**: a lightweight local model catalog with CNY/USD switching, connection-level overrides, alias binding and import/export.
+- **Exchange rates**: public USD/CNY data from Frankfurter, cached locally with a request-time snapshot.
+- **Backups**: chat archives, attachment metadata, price catalogs and usage records can be imported or exported separately.
+- **Desktop and mobile**: Chinese/English, light/dark themes and responsive layout for use from an HTTPS mobile URL.
 
-## Run locally
+## Quick start
 
-Use Node.js 24+ and pnpm:
+Requirements: Node.js 24+ and pnpm.
 
-```sh
-pnpm install --frozen-lockfile
-pnpm dev
-```
+    pnpm install --frozen-lockfile
+    pnpm dev
 
-Open http://localhost:8090. In **Settings → Connections**, add an API URL, key, protocol and model. Models can be fetched or entered manually. Saved connections and models are selectable above the chat input.
+Open http://localhost:8090 and go to **Settings → Connections**:
 
-```sh
-pnpm build
-pnpm preview
-```
+1. Choose a provider preset or create a custom connection.
+2. Enter the API URL, API key, protocol and model ID.
+3. Save the connection and choose it above the chat input.
+4. Adjust reasoning, temperature and other parameters when needed.
 
-The production output is entirely static in `dist/`; preview it at http://127.0.0.1:4173. Upload the contents of `dist/` to a static web host. No Node.js process, database server or application backend is needed in production. Your API service must permit browser requests (CORS). A static host cannot change the API service's CORS policy. Directly opening `dist/index.html` also depends on browser storage and API support for `file://` origins; an HTTP(S) host is recommended.
+Models can be fetched from the service or entered manually. Gateways may implement only part of a protocol; follow the gateway's documentation. If a Chat Completions endpoint rejects stream_options, turn off **Request usage**.
 
-## Connections and parameters
+## Build and deploy
 
-The dropdown contains 18 provider/region presets plus a custom OpenAI-compatible option: DeepSeek, OpenAI, Anthropic/Claude, Google/Gemini, Qwen, Kimi/Moonshot, Zhipu/GLM, MiniMax, Volcengine, SiliconFlow, OpenRouter, xAI/Grok, Mistral, Groq and Cerebras. Qwen, Kimi and MiniMax distinguish mainland China and international endpoints/prices. Preset values remain editable; changing the URL clears the draft key and custom rates.
+The production output is static. No Node.js process, database or application backend is required after the build:
 
-| Protocol                | Typical use                                                  |
-| ----------------------- | ------------------------------------------------------------ |
-| OpenAI Chat Completions | OpenAI-compatible gateways and official compatible endpoints |
-| OpenAI Responses        | Official OpenAI Responses and gateways implementing it       |
-| Claude Messages         | Anthropic native Messages                                    |
-| Gemini                  | Google native generateContent streaming                      |
-| DeepSeek Messages       | The original demo's extended DeepSeek protocol               |
+    pnpm build
+    pnpm preview
 
-Each connection stores its own URL, key, model list, defaults and price overrides. Host URLs, versioned base URLs and copied Chat/Responses/Messages endpoints are normalized. A gateway may implement only part of a protocol: choose the appropriate protocol, enter the exact model ID and disable **Request usage** if its Chat endpoint rejects `stream_options`.
+The output is in dist/; preview it at http://127.0.0.1:4173. Upload the contents of dist/ to any static host. Use an HTTP(S) origin instead of opening index.html directly, because browser storage and file:// CORS behavior can be inconsistent.
 
-The parameter dialog supports reasoning effort, thinking budget (where applicable), temperature, Top P, output limit, recent context rounds and a system prompt. Blank values use provider defaults. Known model capabilities determine available controls; models requiring reasoning keep it enabled. Gateway aliases can be bound to a catalog model. Unknown models remain available for manual configuration.
+### Cloudflare Pages
 
-Editing prompts, answer branches, stop/continue, regeneration, Markdown, code, math, Mermaid, Chinese/English and light/dark themes remain available. Smart search, link reading and speech rely on DeepSeek extensions and are enabled only for that protocol. Other protocols send images and text files directly; native Claude/Gemini/Responses also support PDF payloads when the selected model supports them. Word/PowerPoint parsing remains a DeepSeek service capability.
+    pnpm build
+    npx wrangler pages deploy dist --project-name ds-chat-demo
+
+You can also use **Direct Upload** in the Cloudflare Pages dashboard. The current public demo is [ds-chat-demo-aqj.pages.dev](https://ds-chat-demo-aqj.pages.dev/).
+
+### Other static hosts
+
+Vercel, Netlify, GitHub Pages and an Nginx static directory can all serve dist/. The configured model API must allow browser requests from the deployed origin (CORS); a static host cannot change a third-party API's CORS policy.
+
+## Connections, protocols and attachments
+
+Each connection stores its own URL, key, model list, default parameters and price overrides. URLs may be a host URL, a versioned base URL or a full endpoint from the provider documentation. Changing the URL clears the draft key and custom rates so an old configuration is not accidentally reused.
+
+| Protocol | Typical use |
+| --- | --- |
+| OpenAI Chat Completions | OpenAI-compatible gateways and compatible official endpoints |
+| OpenAI Responses | OpenAI Responses and services implementing that protocol |
+| Claude Messages | Anthropic's native Messages API |
+| Gemini | Google's native streaming generateContent API |
+| DeepSeek Messages | The extended protocol used by the upstream demo |
+
+Images and text files are sent directly through the selected protocol. PDF support for Claude, Gemini and Responses depends on the model. Smart search, link reading, speech and Office parsing are DeepSeek extensions and are enabled only when the selected connection supports them.
 
 ## Usage and pricing
 
-- Every generation, continuation and regeneration has a separate local request record. Deleting chats does not erase those records. Statistics can be filtered by today/month/all time, connection and model, exported as JSON, or cleared explicitly.
-- Message footers show input/output tokens, estimated cost and expandable request details including cache reads/writes, reported reasoning tokens, duration and generation parameters.
-- Input totals include cached input. Cache and ordinary input are priced in separate buckets. Reasoning tokens already included in output are not counted twice. Missing or incomplete reports remain unknown.
-- The bundled catalog contains **332 text models from 17 providers**, dated **2026-11-29**. Checked official CNY rates take priority for DeepSeek and selected Zhipu, mainland MiniMax and mainland Qwen models. Other entries use models.dev reference data with links to official pricing. Original currency, source and date are preserved; set actual gateway rates in Settings.
-- Pricing, the editor and usage default to CNY. Switching currency converts values. New requests retain both their original price and FX snapshots, so price edits or rate updates do not change past estimates. Legacy records without FX snapshots use the current reference rate and say so in their details. Context tiers, cache reads/writes and long cache writes are accounted for where available; tools, images, cache storage and account discounts may be billed separately.
-- Import/export the catalog in Settings, or update the bundled snapshot with `pnpm models:update YYYY-MM-DD`. Updating requires network access; normal app use loads the catalog locally.
+The usage page can filter by today, month, all time, connection and model, and export JSON. Expand a request to inspect input, output and reasoning tokens; cache reads and writes; duration, status and generation parameters; model price, source, original currency and FX rate; and the estimated CNY amount calculated from the request-time price and rate.
 
-- Usage icons show requests, tokens, CNY estimates and weighted cache hit rate. Individual expandable requests list model, connection, time, status, input/output, cache reads/writes, reasoning tokens, duration, pricing source, FX rate and generation parameters, with 20 requests per page.
-- USD/CNY rates update automatically using [Frankfurter](https://frankfurter.dev/) with ECB data, cached for 6 hours and checked on page visibility/network recovery and before chat requests. Manual refresh is available. The publication date is shown; weekends/holidays use the latest published observation. Failures keep the last successful rate, or bundled verified reference data when first opened offline. Fallback/stale states are visible. FX requests carry no API keys, chat or usage data.
-- Manually verified official rates live in `scripts/official-prices.mjs`; refreshing models.dev does not advance their verification dates. DeepSeek peak/off-peak estimates use Beijing time and the request timestamp. The holiday calendar covers 2026; maintain it for other years, which otherwise use weekday estimates.
-- General settings retain theme and language. Location and read-aloud voice selection have been removed. New requests and continued older chats omit saved location fields; DeepSeek read-aloud uses its default voice.
+The bundled catalog contains **332 text models from 17 providers**, with a snapshot date of **2026-11-29**. DeepSeek and selected entries use manually checked official prices; other entries use models.dev reference data with source links. Estimates are not invoices. Tools, images, cache storage, plan discounts and account-level pricing may be billed separately.
 
-## Local data
+Import or export the catalog from Settings. Maintainers can refresh the snapshot with:
 
-Keys, connections and preferences are stored in the browser's localStorage. Chats, attachment originals and the independent usage ledger use IndexedDB. Data is isolated by browser profile and site origin. This project has no chat backend: prompts, conversation context and selected attachments go directly to the configured API service; voice and file processing also send the content needed by the selected service. Runtime exchange-rate requests retrieve public rate data only and do not include API keys, chat or usage records.
+    pnpm models:update YYYY-MM-DD
 
-API keys remain in the current browser's site data and are not encrypted or synced to a project-operated cloud. Enter keys only on devices and origins you trust. Clearing site data also removes local chats, connections and usage records. Keys are excluded from chat archives, pricing catalog exports and usage exports.
+Exchange-rate requests retrieve public USD/CNY data only; they do not include API keys, chat content or usage records.
 
-Chat history ZIP import/export preserves message branches and adds optional `ds_chat` metadata for connection snapshots, model IDs, parameters, reported usage and request IDs. Older archives remain readable. Importing replaces chats and locally stored attachments after validation; saved connections and the usage ledger are separate. Export usage records separately if needed. Original non-image attachments are not included in ZIP archives, following the upstream format. See [history format details](src/services/chat/history/README.md).
+## Data and privacy
 
-## Development
+- Connections, keys and preferences are stored in the current browser's localStorage.
+- Chats, attachment originals and the usage ledger are stored in IndexedDB for the current site origin.
+- The project has no chat backend. Prompts, context and attachments go directly to the API service you select.
+- API keys are excluded from chat ZIP archives, price-catalog exports and usage exports, and are not synced to a project-operated cloud.
+- This project does not manage, proxy or host model keys for users. Clearing site data also clears the local connections, chats and usage records.
 
-| Command                         | Purpose                                                                     |
-| ------------------------------- | --------------------------------------------------------------------------- |
-| `pnpm dev`                      | Development server on 8090                                                  |
-| `pnpm build`                    | Static production build                                                     |
-| `pnpm preview`                  | Serve `dist/` locally on 4173                                               |
-| `pnpm type`                     | TypeScript checks                                                           |
-| `pnpm lint`                     | Source lint                                                                 |
-| `pnpm test`                     | Mock protocol, pricing, persistence and history tests; no paid API requests |
-| `pnpm models:update YYYY-MM-DD` | Refresh the local model catalog                                             |
+Use API keys only on devices and origins you trust. A public deployment provides the frontend page; it does not expose another user's browser storage.
 
-For browser testing without a real key, `node tests/mock-server.mjs` serves a local fixture on `http://127.0.0.1:8091/v1`. Use OpenAI Chat Completions, key `test-only-placeholder`, model `mock-chat`. The fixture never calls an external provider. Automated tests use Node's experimental TypeScript transformation and fake IndexedDB.
+## Development and verification
 
-## License
+| Command | Purpose |
+| --- | --- |
+| pnpm dev | Start the development server on port 8090 |
+| pnpm build | Build the production static files |
+| pnpm preview | Preview dist/ on port 4173 |
+| pnpm type | Run TypeScript checks |
+| pnpm lint | Run source lint |
+| pnpm test | Run mock protocol, pricing, persistence and history tests without paid APIs |
+| pnpm models:update YYYY-MM-DD | Refresh the model catalog snapshot |
 
-This repository is distributed under the [MIT License](LICENSE), as is the upstream project. When distributing source or builds, preserve the license and [third-party notices](THIRD_PARTY_NOTICES.md), and follow the terms for each dependency and data source. The source and unofficial-status statements in this README clarify the project's identity; they do not grant rights to third-party trademarks or brand marks.
+You can test the chat flow without a real key:
+
+    node tests/mock-server.mjs
+
+Add http://127.0.0.1:8091/v1, select OpenAI Chat Completions, and use key test-only-placeholder with model mock-chat. The fixture never calls an external model.
+
+## License and sources
+
+This repository is distributed under the [MIT License](LICENSE). When distributing source or builds, keep [LICENSE](LICENSE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and notices required by dependencies and data sources. The history archive format is documented in [src/services/chat/history/README.md](src/services/chat/history/README.md).
+
+Model prices change over time. Check each provider's official pricing page and your account billing for the final amount.
