@@ -10,6 +10,7 @@ import {
   type UploadTask,
 } from '../attachments.js'
 import type { FileAttachment } from './types.js'
+import type { Connection } from '../connections/types.js'
 
 export type DraftAttachment = {
   /** 本地标识，也是 IndexedDB 原件与上传任务的 key */
@@ -45,14 +46,15 @@ const updateDraft = (sessionId: string | null, update: (draft: Draft) => Draft) 
 export const setDraftText = (sessionId: string | null, text: string) =>
   updateDraft(sessionId, (draft) => ({ ...draft, text }))
 
-const upload = (attachment: DraftAttachment, apiKey: string) => {
+const upload = (attachment: DraftAttachment, apiKey: string, connection?: Connection) => {
   // 上传任务负责记录错误，输入框的附件卡片展示失败及重试入口。
   void uploadAttachment(
     apiKey,
     attachment.id,
     attachment.file,
     attachment.file.name,
-    attachment.isImage
+    attachment.isImage,
+    connection
   ).catch(() => {})
 }
 
@@ -60,7 +62,8 @@ const upload = (attachment: DraftAttachment, apiKey: string) => {
 export const addDraftFiles = (
   sessionId: string | null,
   files: File[],
-  apiKey: string
+  apiKey: string,
+  connection?: Connection
 ): TranslationMessage | null => {
   if (files.length === 0) {
     return null
@@ -77,18 +80,19 @@ export const addDraftFiles = (
     })
   )
   updateDraft(sessionId, (draft) => ({ ...draft, attachments: [...draft.attachments, ...added] }))
-  added.forEach((attachment) => upload(attachment, apiKey))
+  added.forEach((attachment) => upload(attachment, apiKey, connection))
   return null
 }
 
 export const retryDraftAttachment = (
   sessionId: string | null,
   attachmentId: string,
-  apiKey: string
+  apiKey: string,
+  connection?: Connection
 ) => {
   const attachment = getDraft(sessionId).attachments.find((item) => item.id === attachmentId)
   if (attachment) {
-    upload(attachment, apiKey)
+    upload(attachment, apiKey, connection)
   }
 }
 
@@ -107,6 +111,7 @@ export const prepareDraftMessage = (draft: Draft, tasks: Record<string, UploadTa
     files.push({
       id: attachment.id,
       serverId: task.serverId,
+      connectionId: task.connectionId,
       name: attachment.file.name,
       size: attachment.file.size,
       isImage: attachment.isImage,

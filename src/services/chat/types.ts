@@ -1,4 +1,5 @@
 import type { TranslationMessage } from '../../i18n/index.js'
+import type { ChatConfiguration, ConnectionSnapshot, Parameters } from '../connections/types.js'
 import type { ApiErrorKind } from '../api/client.js'
 import type {
   ChatModel,
@@ -17,6 +18,7 @@ import type {
 export type FileAttachment = {
   id: string
   serverId: string | null
+  connectionId?: string
   /** 当前 serverId 对应的上传图片已确认符合长边限制。旧记录缺少此字段。 */
   imageSizeChecked?: boolean
   name: string
@@ -94,6 +96,9 @@ export type AssistantMessage = MessageBranch & {
   stopDetails?: StopDetails
   /** 最近一次请求的用量，续写后更新 */
   usage?: MessageUsage
+  connection?: ConnectionSnapshot
+  parameters?: Parameters
+  requestIds?: string[]
   error?: {
     /** upload：发送前补传附件失败，请求没有发出 */
     kind: ApiErrorKind | 'upload'
@@ -116,6 +121,7 @@ export type Session = {
   messages: Message[]
   /** undefined 表示线性消息列表；null 表示空会话。 */
   rootMessageId?: string | null
+  configuration?: ChatConfiguration
 }
 
 /** 会话列表元数据；消息只在打开会话时加载。 */

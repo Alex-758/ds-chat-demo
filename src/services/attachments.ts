@@ -8,6 +8,8 @@ import type { FilePurpose } from './api/types.js'
 import { loadFile } from './chat/db.js'
 import type { FileAttachment } from './chat/types.js'
 import { ACCEPT_FILE_EXTS } from './uploadExts.js'
+import { activeConnection } from './connections/store.js'
+import type { Connection } from './connections/types.js'
 
 /** 允许上传的扩展名，按扩展名白名单过滤，清单见 uploadExts.ts */
 export const ACCEPTED_EXTS = ACCEPT_FILE_EXTS
@@ -126,7 +128,8 @@ const enqueueUpload = (
   file: Blob,
   name: string,
   isImage: boolean,
-  signal: AbortSignal
+  signal: AbortSignal,
+  connection: Connection
 ) =>
   new Promise<string>((resolve, reject) => {
     queue.push(async () => {
@@ -136,7 +139,12 @@ const enqueueUpload = (
       }
       try {
         const body = file instanceof File ? file : new File([file], name, { type: file.type })
-        resolve((await uploadFile(apiKey, body, getUploadPurpose(name, isImage), signal)).id)
+        resolve(
+          connection.protocol === 'deepseek'
+            ? (await uploadFile(apiKey, body, getUploadPurpose(name, isImage), signal, connection))
+                .id
+            : `local:${connection.id}:${crypto.randomUUID()}`
+        )
       } catch (error) {
         reject(error)
       }
@@ -151,7 +159,7 @@ const enqueueUpload = (
  */
 export type UploadTask =
   | { status: 'uploading' }
-  | { status: 'done'; serverId: string }
+  | { status: 'done'; serverId: string; connectionId?: string }
   | { status: 'error'; error: TranslationMessage; retryable: boolean }
 
 type UploadState = { tasks: Record<string, UploadTask> }
@@ -165,7 +173,10 @@ const setTask = (id: string, task: UploadTask | null) =>
       : Object.fromEntries(Object.entries(state.tasks).filter(([key]) => key !== id)),
   }))
 
-const pending = new Map<string, { promise: Promise<string>; controller: AbortController }>()
+const pending = new Map<
+  string,
+  { promise: Promise<string>; controller: AbortController; connectionId: string }
+>()
 
 /** 开始（或复用进行中的）上传，返回服务端 file_id；失败时任务记为 error 并抛出原错误 */
 export const uploadAttachment = (
@@ -173,17 +184,22 @@ export const uploadAttachment = (
   id: string,
   blob: Blob,
   name: string,
-  isImage: boolean
+  isImage: boolean,
+  connection = activeConnection()
 ): Promise<string> => {
   const current = pending.get(id)
   if (current) {
-    return current.promise
+    return current.connectionId === connection.id
+      ? current.promise
+      : current.promise
+          .catch(() => {})
+          .then(() => uploadAttachment(apiKey, id, blob, name, isImage, connection))
   }
   const controller = new AbortController()
   setTask(id, { status: 'uploading' })
-  const promise = enqueueUpload(apiKey, blob, name, isImage, controller.signal)
+  const promise = enqueueUpload(apiKey, blob, name, isImage, controller.signal, connection)
     .then((serverId) => {
-      setTask(id, { status: 'done', serverId })
+      setTask(id, { status: 'done', serverId, connectionId: connection.id })
       return serverId
     })
     .catch((error: unknown) => {
@@ -205,7 +221,7 @@ export const uploadAttachment = (
       throw error
     })
     .finally(() => pending.delete(id))
-  pending.set(id, { promise, controller })
+  pending.set(id, { promise, controller, connectionId: connection.id })
   return promise
 }
 

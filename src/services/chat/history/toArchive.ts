@@ -245,6 +245,18 @@ export const toSessionFile = (original: Session, exportImage: ExportImage): Sess
     const reply = message.role === 'assistant' ? message : firstReply.get(message.id)
     return {
       ...tree,
+      ...(message.role === 'assistant'
+        ? {
+            ds_chat: {
+              model: message.model,
+              connection: message.connection,
+              parameters: message.parameters,
+              usage: message.usage,
+              requestIds: message.requestIds,
+              stopReason: message.stopReason,
+            },
+          }
+        : {}),
       role: message.role === 'user' ? 'USER' : 'ASSISTANT',
       status: message.role === 'user' ? 'FINISHED' : replyStatus(message),
       thinking_enabled: reply?.thinking ?? false,
@@ -258,6 +270,7 @@ export const toSessionFile = (original: Session, exportImage: ExportImage): Sess
   const current = getVisibleMessages(session).at(-1)
   return {
     id: session.id,
+    ...(session.configuration ? { ds_chat: { configuration: session.configuration } } : {}),
     title: session.title || null,
     pinned: false,
     // 格式要求非空；空会话没有消息可指向，写 0。

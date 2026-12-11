@@ -1,8 +1,8 @@
 .dialog {
   --modal-header-gap: 7px;
-  width: 760px;
-  height: 500px;
-  max-height: calc(100vh - 32px);
+  width: 1000px;
+  height: min(680px, calc(100dvh - 32px));
+  max-height: calc(100dvh - 32px);
   padding: 19px 24px 22px;
 }
 
@@ -68,6 +68,36 @@
   margin-right: -24px;
   padding: 0 24px;
   overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.connectionsContent {
+  overflow: hidden;
+}
+
+.generalSettings {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 24px;
+  min-width: 0;
+  padding: 12px 0 8px;
+}
+
+.settingsGroup {
+  min-width: 0;
+}
+
+.groupHeading {
+  margin: 0 0 4px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.dangerGroup {
+  padding-top: 20px;
+  border-top: 1px solid var(--dsw-alias-border-l2-darkmode-thin);
 }
 
 .cell {
@@ -391,6 +421,13 @@
     padding-top: 24px;
     padding-left: 0;
     padding-bottom: env(safe-area-inset-bottom);
+  }
+  .connectionsContent {
+    padding-top: 16px;
+  }
+
+  .generalSettings {
+    padding-top: 0;
   }
 
   .text {

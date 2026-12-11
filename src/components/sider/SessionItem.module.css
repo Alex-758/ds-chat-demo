@@ -43,6 +43,12 @@
   display: none;
   flex-shrink: 0;
   margin-left: 4px;
+
+  /* 菜单挂在 body 上，移入菜单后会话行不再 hover，仍需保留定位锚点。 */
+  &:has([aria-expanded='true']),
+  &:focus-within {
+    display: flex;
+  }
 }
 
 .renameInput {

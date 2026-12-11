@@ -9,11 +9,12 @@ import type {
   FilePurpose,
   MessageStreamEvent,
 } from './types.js'
+import { activeConnection, endpoint } from '../connections/store.js'
+import type { Connection } from '../connections/types.js'
 
 /** 构建期 API 地址，默认 https://api.deepseek.com；本地开发支持开发服务器代理 */
 export const API_ORIGIN = __API_ORIGIN__
 /** Anthropic 兼容接口的前缀 */
-const ANTHROPIC_BASE_URL = `${API_ORIGIN}/anthropic/v1`
 /** 引用 Files API 上传的图片、调用 Anthropic 兼容 Files API 时必须携带 */
 const FILES_BETA = 'files-api-2025-04-14'
 
@@ -107,14 +108,16 @@ export const uploadFile = async (
   apiKey: string,
   file: File,
   purpose: FilePurpose | null,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  configured?: Connection
 ): Promise<FileObject> => {
   const form = new FormData()
   if (purpose) {
     form.append('purpose', purpose)
   }
   form.append('file', purpose === null ? await resizeUploadImage(file, signal) : file)
-  const response = await request(`${ANTHROPIC_BASE_URL}/files`, {
+  const connection = configured ?? activeConnection()
+  const response = await request(endpoint(connection.baseUrl, 'files', 'deepseek'), {
     method: 'POST',
     headers: anthropicHeaders(apiKey, true),
     body: form,
@@ -125,10 +128,13 @@ export const uploadFile = async (
 
 /** DELETE /anthropic/v1/files/{file_id} */
 export const deleteFile = async (apiKey: string, fileId: string): Promise<void> => {
-  await request(`${ANTHROPIC_BASE_URL}/files/${encodeURIComponent(fileId)}`, {
-    method: 'DELETE',
-    headers: anthropicHeaders(apiKey, true),
-  })
+  await request(
+    endpoint(activeConnection().baseUrl, `files/${encodeURIComponent(fileId)}`, 'deepseek'),
+    {
+      method: 'DELETE',
+      headers: anthropicHeaders(apiKey, true),
+    }
+  )
 }
 
 const hasFile = (body: CreateMessageRequest) =>
@@ -145,18 +151,22 @@ const hasFile = (body: CreateMessageRequest) =>
 export async function* streamMessage(
   apiKey: string,
   body: CreateMessageRequest,
-  signal: AbortSignal
+  signal: AbortSignal,
+  connection?: Connection
 ): AsyncGenerator<MessageStreamEvent> {
-  const response = await request(`${ANTHROPIC_BASE_URL}/messages`, {
-    method: 'POST',
-    headers: {
-      ...anthropicHeaders(apiKey, hasFile(body)),
-      'Content-Type': 'application/json',
-      Accept: 'text/event-stream',
-    },
-    body: JSON.stringify({ ...body, stream: true }),
-    signal,
-  })
+  const response = await request(
+    endpoint(connection?.baseUrl ?? API_ORIGIN, 'messages', 'deepseek'),
+    {
+      method: 'POST',
+      headers: {
+        ...anthropicHeaders(apiKey, hasFile(body)),
+        'Content-Type': 'application/json',
+        Accept: 'text/event-stream',
+      },
+      body: JSON.stringify({ ...body, stream: true }),
+      signal,
+    }
+  )
   const contentType = response.headers.get('Content-Type') ?? ''
   if (!response.body || !contentType.includes('text/event-stream')) {
     throw await readErrorResponse(response, 'protocol', '')
@@ -179,6 +189,9 @@ export async function* streamMessage(
     const event = readMessageEvent(payload)
     if (!event) {
       continue
+    }
+    if (event.type === 'message_delta' && event.usage) {
+      event.usage = { ...event.usage, complete: true, cache_reported: true }
     }
     yield event
     if (event.type === 'message_stop') {

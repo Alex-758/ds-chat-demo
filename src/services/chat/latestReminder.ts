@@ -1,29 +1,24 @@
-import { getRegionName, provinces, type UserLocation } from '../location.js'
 import type { Locale } from '../settings.js'
 import { formatDate } from '../../utils/format.js'
 import { translate } from '../../i18n/index.js'
 
-const locationName = (location: UserLocation | null, locale: Locale): string => {
-  if (!location) {
-    return ''
+/** Keep legacy conversation reminders usable without forwarding saved location data. */
+export const withoutReminderLocation = (reminder: string | undefined) => {
+  if (!reminder) {
+    return reminder
   }
-  if (location.region === 'CN' && locale === 'zh-CN') {
-    const province = provinces.find((item) => item.code === location.province)
-    const city = province?.cities.find((item) => item.code === location.city)
-    return city?.name ?? province?.name ?? getRegionName('CN', locale)
-  }
-  return getRegionName(location.region, locale)
+  const fields = reminder.split(',')
+  return fields.length >= 5 && fields.at(-2) === 'Web'
+    ? [...fields.slice(0, 2), '', ...fields.slice(-2)].join(',')
+    : reminder
 }
 
 /** 模型约定的五项信息；日期与星期使用浏览器本地时区，避免 UTC 日期跨日。 */
-export const createLatestReminder = (
-  { locale, location }: { locale: Locale; location: UserLocation | null },
-  now = new Date()
-): string => {
+export const createLatestReminder = ({ locale }: { locale: Locale }, now = new Date()): string => {
   return [
     formatDate(now),
     new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(now),
-    locationName(location, locale),
+    '',
     'Web',
     translate('latestReminderLanguage'),
   ].join(',')

@@ -217,9 +217,10 @@ const toAssistant = (message: ChatMessage): AssistantMessage => {
     role: 'assistant',
     createdAt: time(message.inserted_at),
     model: null,
+    ...message.ds_chat,
     thinking: message.thinking_enabled,
     search: message.search_enabled,
-    prefix: false,
+    prefix: !!message.ds_chat && message.ds_chat.connection?.protocol !== 'deepseek',
     status: replyStatus[message.status],
     // 拒绝回复丢弃模型正文和思考，保留模板提示与工具步骤。
     ...(refused ? { stopReason: 'refusal' as const } : {}),
@@ -279,6 +280,7 @@ export const toLocalSession = (file: SessionFile): LocalSession => {
     createdAt: time(file.inserted_at),
     updatedAt: time(file.updated_at),
     ...buildTree(file),
+    ...(file.ds_chat ? { configuration: file.ds_chat.configuration } : {}),
   }
   const images = new Map<string, string>()
   for (const message of file.messages) {

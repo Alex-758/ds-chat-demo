@@ -1,5 +1,67 @@
 import { useId } from 'react'
 
+export const IconChartOutline16 = () => (
+  <svg
+    aria-hidden="true"
+    width={16}
+    height={16}
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.3"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M2 2v12h12M5 10V7m4 3V3m4 7V5" />
+  </svg>
+)
+export const IconTokensOutline16 = () => (
+  <svg
+    aria-hidden="true"
+    width={16}
+    height={16}
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.3"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="m8 1 6 3.5v7L8 15l-6-3.5v-7L8 1Zm0 7v7M2 4.5 8 8l6-3.5M5 2.75l6 3.5" />
+  </svg>
+)
+export const IconMoneyOutline16 = () => (
+  <svg
+    aria-hidden="true"
+    width={16}
+    height={16}
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.3"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <circle cx="8" cy="8" r="6.5" />
+    <path d="m5 4 3 4 3-4M5 8h6m-6 2h6m-3-2v4" />
+  </svg>
+)
+export const IconCacheOutline16 = () => (
+  <svg
+    aria-hidden="true"
+    width={16}
+    height={16}
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.3"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M13 6a5.5 5.5 0 1 0 .3 3M13 2v4H9M6 8l1.5 1.5L10.5 6" />
+  </svg>
+)
+
 export const IconCheckOutline16 = () => (
   <svg width={16} height={16} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path

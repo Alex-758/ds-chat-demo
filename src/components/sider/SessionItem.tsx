@@ -1,8 +1,8 @@
 import clsx from 'clsx'
-import { memo, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { useTranslate } from '../../i18n/index.js'
 import { IconEditOutline16, IconEllipsisOutline16, IconTrashOutline16 } from '../base/icons.js'
-import { renameSession, selectSession } from '../../services/chat/store.js'
+import { preloadSession, renameSession, selectSession } from '../../services/chat/store.js'
 import type { SessionSummary } from '../../services/chat/types.js'
 import { IconButton } from '../base/IconButton.js'
 import { Menu } from '../base/Menu.js'
@@ -20,7 +20,25 @@ export const SessionItem = memo(function SessionItem({
 }) {
   const t = useTranslate()
   const [editing, setEditing] = useState(false)
+  const preloadTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const displayTitle = session.title || t('untitledChat')
+  const cancelPreload = () => {
+    if (preloadTimer.current !== null) {
+      clearTimeout(preloadTimer.current)
+      preloadTimer.current = null
+    }
+  }
+  const schedulePreload = () => {
+    if (active || preloadTimer.current !== null) {
+      return
+    }
+    preloadTimer.current = setTimeout(() => {
+      preloadTimer.current = null
+      preloadSession(session.id)
+    }, 120)
+  }
+
+  useEffect(() => cancelPreload, [])
 
   if (editing) {
     const finish = (title: string) => {
@@ -50,6 +68,18 @@ export const SessionItem = memo(function SessionItem({
   return (
     <div
       className={clsx(styles.item, active && styles.active)}
+      onPointerEnter={(event) => {
+        if (event.pointerType !== 'touch') {
+          schedulePreload()
+        }
+      }}
+      onPointerLeave={cancelPreload}
+      onPointerDown={(event) => {
+        if (event.pointerType === 'touch') {
+          cancelPreload()
+          preloadSession(session.id)
+        }
+      }}
       onClick={() => {
         selectSession(session.id)
         closeMobileSider()
@@ -74,8 +104,14 @@ export const SessionItem = memo(function SessionItem({
             },
           ]}
         >
-          {({ toggle }) => (
-            <IconButton icon={<IconEllipsisOutline16 />} aria-label={t('more')} onClick={toggle} />
+          {({ open, toggle }) => (
+            <IconButton
+              icon={<IconEllipsisOutline16 />}
+              aria-label={t('more')}
+              aria-haspopup="menu"
+              aria-expanded={open}
+              onClick={toggle}
+            />
           )}
         </Menu>
       </div>

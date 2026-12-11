@@ -1,0 +1,113 @@
+.request {
+  border: 1px solid var(--dsw-alias-border-l2-darkmode-thin);
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.request summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 3px;
+  padding: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.request summary::-webkit-details-marker {
+  display: none;
+}
+.request summary:hover {
+  background: var(--dsw-specific-input-major);
+  border-radius: 12px;
+}
+.request summary:focus-visible {
+  outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: 2px;
+}
+.model {
+  font-weight: 500;
+  color: var(--dsw-alias-label-primary);
+  overflow-wrap: anywhere;
+}
+.amount {
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--dsw-alias-label-primary);
+}
+.meta {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.status {
+  text-align: right;
+  font-size: 11px;
+  color: var(--dsw-alias-label-tertiary);
+}
+.status[data-status='error'] {
+  color: var(--dsw-alias-state-error-primary);
+}
+.tokens,
+.cache {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+}
+.tokens svg,
+.cache svg {
+  flex-shrink: 0;
+  width: 13px;
+  height: 13px;
+}
+.cache {
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+.body {
+  padding: 0 12px 12px;
+  color: var(--dsw-alias-label-tertiary);
+  overflow-wrap: anywhere;
+}
+.body p {
+  margin: 6px 0 0;
+  font-size: 11px;
+}
+.breakdown {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 16px;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--dsw-alias-border-l2-darkmode-thin);
+}
+.breakdown div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.breakdown dd {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+}
+@media (max-width: 440px) {
+  .request summary {
+    padding: 10px;
+    gap: 3px 8px;
+  }
+  .tokens {
+    grid-column: 1 / -1;
+  }
+  .cache {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+  .breakdown {
+    gap: 5px 10px;
+  }
+}

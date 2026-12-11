@@ -128,6 +128,10 @@ export const useAnchoredPosition = <T extends HTMLElement, F extends HTMLElement
     if (!anchor || !floating) {
       return
     }
+    // 隐藏或脱离布局的锚点没有有效坐标，保留上次位置，避免跳到视口原点。
+    if (anchor.getClientRects().length === 0) {
+      return
+    }
     const rect = anchor.getBoundingClientRect()
     const spaceAbove = rect.top - offset - VIEWPORT_PADDING
     const spaceBelow = window.innerHeight - rect.bottom - offset - VIEWPORT_PADDING

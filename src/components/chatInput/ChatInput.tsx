@@ -9,7 +9,21 @@ import {
 } from '../base/icons.js'
 import { setSearch, setThinking, useSettings } from '../../services/settings.js'
 import { useIsMobile } from '../../app/viewport.js'
-import { sendMessage, stopReply, useChatStore } from '../../services/chat/store.js'
+import {
+  sendMessage,
+  stopReply,
+  useChatStore,
+  getChatConnection,
+  getChatConfiguration,
+  setChatConfiguration,
+} from '../../services/chat/store.js'
+import { useConnections } from '../../services/connections/store.js'
+import {
+  findModel,
+  canToggleReasoning,
+  reasoningEnabled,
+  useCatalog,
+} from '../../services/connections/catalog.js'
 import {
   addDraftFiles,
   EMPTY_DRAFT,
@@ -33,6 +47,7 @@ import { VoiceButton } from './VoiceButton.js'
 import { Spectrum } from './Spectrum.js'
 import { useTranslate } from '../../i18n/index.js'
 import styles from './ChatInput.module.css'
+import { ChatControls } from './ChatControls.js'
 
 /** 输入框：自适应高度的文本框 + 文件 + 深度思考与智能搜索开关 + 语音输入 + 发送 / 停止 */
 export const ChatInput = memo(function ChatInput({ sessionId }: { sessionId: string | null }) {
@@ -53,6 +68,15 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
   const importingHistory = useChatStore((state) => state.importingHistory)
   const isMobile = useIsMobile()
   const search = useSettings((state) => state.search)
+  useConnections()
+  useCatalog()
+  useChatStore((s) => (sessionId ? s.sessionCache[sessionId]?.configuration : undefined))
+  const connection = getChatConnection(sessionId)
+  const config = getChatConfiguration(sessionId)
+  const modelInfo = connection ? findModel(config.model, connection) : undefined
+  const deepseek = connection?.protocol === 'deepseek'
+  const canThink = canToggleReasoning(modelInfo)
+  const thinkingOn = reasoningEnabled(modelInfo, config.parameters.effort, thinking)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const togglesRef = useRef<HTMLDivElement>(null)
@@ -78,7 +102,8 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
     if (files.length === 0 || useChatStore.getState().importingHistory || !ensureApiKey()) {
       return
     }
-    const error = addDraftFiles(sessionId, files, useSettings.getState().apiKey ?? '')
+    const c = getChatConnection(sessionId)
+    const error = addDraftFiles(sessionId, files, c?.apiKey ?? '', c)
     if (error) {
       showToast(error)
     }
@@ -86,7 +111,8 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
   const retryFile = useCallback(
     (id: string) => {
       if (!useChatStore.getState().importingHistory && ensureApiKey()) {
-        retryDraftAttachment(sessionId, id, useSettings.getState().apiKey ?? '')
+        const c = getChatConnection(sessionId)
+        retryDraftAttachment(sessionId, id, c?.apiKey ?? '', c)
       }
     },
     [sessionId]
@@ -161,6 +187,12 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
         }
       }}
     >
+      <ChatControls
+        sessionId={sessionId}
+        disabled={
+          streaming || importingHistory || voice.status !== 'idle' || attachments.length > 0
+        }
+      />
       <DraftAttachments items={attachments} onRetry={retryFile} onRemove={removeFile} />
       <div className={styles.textareaWrapper}>
         <textarea
@@ -205,21 +237,29 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
           <Tooltip content={t('deactivatedThinkTooltip')}>
             <button
               type="button"
-              className={clsx(styles.toggle, thinking && styles.selected)}
+              className={clsx(styles.toggle, thinkingOn && styles.selected)}
               aria-label={t('thinkingSwitch')}
-              aria-pressed={thinking}
-              onClick={() => setThinking(!thinking)}
+              aria-pressed={thinkingOn}
+              disabled={!canThink || importingHistory}
+              onClick={() => {
+                setThinking(!thinkingOn)
+                setChatConfiguration(sessionId, {
+                  ...config,
+                  parameters: { ...config.parameters, effort: !thinkingOn ? 'default' : 'none' },
+                })
+              }}
             >
               <IconThinkOutline14 />
               <span className={styles.toggleLabel}>{t('thinkingSwitch')}</span>
             </button>
           </Tooltip>
-          <Tooltip content={t('deactivatedSearchTooltip')}>
+          <Tooltip content={t(deepseek ? 'deactivatedSearchTooltip' : 'featureUnavailable')}>
             <button
               type="button"
-              className={clsx(styles.toggle, search && styles.selected)}
+              className={clsx(styles.toggle, deepseek && search && styles.selected)}
               aria-label={t('search')}
-              aria-pressed={search}
+              aria-pressed={deepseek && search}
+              disabled={!deepseek || importingHistory}
               onClick={() => setSearch(!search)}
             >
               <IconGlobeLanguageOutline14 />
@@ -230,7 +270,7 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
         <div className={styles.right}>
           <VoiceButton
             status={voice.status}
-            disabled={!voice.available}
+            disabled={!voice.available || !deepseek}
             seconds={voice.seconds}
             onClick={() => {
               if (

@@ -1,8 +1,8 @@
 import { create } from 'zustand'
-import { useSettings } from '../../services/settings.js'
+import { getChatConnection, useChatStore } from '../../services/chat/store.js'
 
-/** 设置弹窗的分组：通用设置 / 数据管理 */
-export type SettingsSection = 'general' | 'data'
+/** 设置弹窗的分组；数据备份与危险操作并入通用设置。 */
+export type SettingsSection = 'general' | 'connections' | 'usage' | 'prices'
 
 /** 设置弹窗：侧边栏底部、没有 API Key 时的操作与 401 提示都可以打开；section 为打开时选中的分组 */
 export const useSettingsDialog = create(() => ({
@@ -15,11 +15,11 @@ export const openSettings = (section: SettingsSection) =>
 
 export const closeSettings = () => useSettingsDialog.setState({ open: false })
 
-/** 没有 API Key 时打开设置并选中 API Key 所在的「数据管理」，返回是否已有 Key */
+/** 没有 API Key 时打开「连接与模型」，返回是否已有 Key。 */
 export const ensureApiKey = () => {
-  if (useSettings.getState().apiKey) {
+  if (getChatConnection(useChatStore.getState().activeId)?.apiKey) {
     return true
   }
-  openSettings('data')
+  openSettings('connections')
   return false
 }

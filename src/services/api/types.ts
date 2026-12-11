@@ -4,7 +4,7 @@
  * 声明 deepseek_web_search / deepseek_read_url 或设置 safety_check.level 为 high 时进入扩展模式。
  */
 
-export type ChatModel = 'deepseek-flash' | 'deepseek-v4-pro'
+export type ChatModel = string
 
 // ---------- 响应：内容块 ----------
 
@@ -180,6 +180,10 @@ export type CreateMessageRequest = {
   tools: (DeepseekWebSearchTool | DeepseekReadUrlTool)[]
   safety_check: { level: 'high' }
   title?: { enabled: boolean }
+  temperature?: number
+  top_p?: number
+  max_tokens?: number
+  reasoning_effort?: string
 }
 
 // ---------- 响应：流式事件 ----------
@@ -189,6 +193,12 @@ export type StopReason = 'end_turn' | 'max_tokens' | 'tool_use' | 'refusal'
 export type StopDetails = { type: 'refusal'; category: null; explanation: null }
 
 export type MessageUsage = {
+  /** Whether a final input/output usage report was received. */
+  complete?: boolean
+  /** False when the provider did not expose cache counters. */
+  cache_reported?: boolean
+  reasoning_tokens?: number
+  cache_creation_long_tokens?: number
   /** 未命中缓存的输入 Token */
   input_tokens: number
   cache_creation_input_tokens: number

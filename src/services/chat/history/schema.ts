@@ -1,4 +1,5 @@
 import { BackupError, fail } from './errors.js'
+import { readConfiguration, readReplyMetadata } from './clientMetadata.js'
 import {
   EXPORT_FORMAT_VERSION,
   type ChatMessage,
@@ -199,7 +200,16 @@ const fragment: Read<Fragment | null> = (value) => {
 
 const message: Read<ChatMessage> = (value) => {
   const item = record(value)
+  let metadata: ChatMessage['ds_chat']
+  if (item.ds_chat !== undefined) {
+    try {
+      metadata = readReplyMetadata(item.ds_chat)
+    } catch {
+      return invalid()
+    }
+  }
   return {
+    ...(metadata ? { ds_chat: metadata } : {}),
     id: count(item.id),
     parent_id: nullable(count)(item.parent_id),
     role: oneOf('USER', 'ASSISTANT')(item.role),
@@ -251,7 +261,16 @@ export const readSessionIndex: Read<SessionIndexEntry[]> = list((value) => {
 
 export const readSessionFile: Read<SessionFile> = (value) => {
   const item = record(value)
+  let metadata: SessionFile['ds_chat']
+  if (item.ds_chat !== undefined) {
+    try {
+      metadata = { configuration: readConfiguration(record(item.ds_chat).configuration) }
+    } catch {
+      return invalid()
+    }
+  }
   return {
+    ...(metadata ? { ds_chat: metadata } : {}),
     id: sessionId(item.id),
     title: nullable(string)(item.title),
     pinned: false,

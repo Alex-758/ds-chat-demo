@@ -7,6 +7,9 @@
  */
 
 /** 2026-11-11T02:33:23.270Z */
+import type { ChatConfiguration } from '../../connections/types.js'
+import type { ReplyMetadata } from './clientMetadata.js'
+
 export type Iso8601Utc = string
 
 export const EXPORT_FORMAT_VERSION = 3
@@ -26,6 +29,7 @@ export type SessionIndexEntry = {
 
 /** chat_sessions/{session_id}.json */
 export type SessionFile = {
+  ds_chat?: { configuration: ChatConfiguration }
   id: string
   title: string | null
   pinned: boolean
@@ -49,6 +53,7 @@ export type ChatMessageStatus =
   | 'TIMEOUT'
 
 export type ChatMessage = {
+  ds_chat?: ReplyMetadata
   /** 会话内自增 */
   id: number
   /** null 表示该会话的第一条 */

@@ -23,6 +23,7 @@ import {
   type SelectMessageVersion,
 } from './BranchSwitcher.js'
 import styles from './AssistantMessage.module.css'
+import { UsageDetails } from './UsageDetails.js'
 
 const TOP_UP_URL = 'https://platform.deepseek.com/top_up'
 
@@ -102,13 +103,14 @@ export const AssistantMessage = memo(function AssistantMessage({
                 <button
                   type="button"
                   className={styles.noticeAction}
-                  onClick={() => openSettings('data')}
+                  onClick={() => openSettings('connections')}
                 >
                   {t('changeApiKey')}
                 </button>
               </>
             ) : null}
-            {notice.action === 'topUp' ? (
+            {notice.action === 'topUp' &&
+            (!message.connection || message.connection.protocol === 'deepseek') ? (
               <>
                 {' '}
                 <a
@@ -138,12 +140,15 @@ export const AssistantMessage = memo(function AssistantMessage({
           </span>
         </div>
       ) : null}
+      {streaming ? null : <UsageDetails message={message} />}
       {streaming ? null : (
         <div className={styles.bottom}>
           <BranchSwitcher versions={versions} disabled={busy} onSelect={onSelectVersion} />
           <div className={clsx(styles.actions, isLast && styles.alwaysShow)}>
             {copyText ? <CopyButton text={copyText} /> : null}
-            {responseText && !refused ? (
+            {responseText &&
+            !refused &&
+            (!message.connection || message.connection.protocol === 'deepseek') ? (
               <ReadAloudButton messageId={message.id} text={responseText} />
             ) : null}
             <IconButton

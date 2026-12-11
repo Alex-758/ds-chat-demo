@@ -1,6 +1,8 @@
 import type { zh } from './zh.js'
+import { enClient } from './client.js'
 
 export const en = {
+  ...enClient,
   welcomeMessageChat250808: 'How can I help you?',
   contentCaveat: 'AI-generated, for reference only',
   expandSiderbarButton: 'Open sidebar',

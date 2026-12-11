@@ -1,0 +1,47 @@
+.bar {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  gap: 6px;
+  padding: 7px 12px 0;
+  cursor: default;
+  min-width: 0;
+}
+.bar > button {
+  flex: 1 1 0;
+  height: 28px;
+  min-height: 28px;
+  font-size: 12px;
+  padding: 0 8px;
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  min-width: 0;
+  max-width: none;
+}
+.bar > button span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bar > button:last-child {
+  flex: 0 0 34px;
+  width: 34px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.bar > button:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+.details {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
+  line-height: 18px;
+}
+@media (max-width: 440px) {
+  .bar {
+    gap: 2px;
+    padding: 6px 8px 0;
+  }
+}
